@@ -1,0 +1,63 @@
+# Architecture
+
+## System diagram
+
+Target pilot solution. The slice implements the Anthropic path only.
+
+```mermaid
+flowchart LR
+    subgraph Client["Client (untrusted)"]
+        UI["Agent web app<br/>phone / desktop"]
+    end
+
+    subgraph IdP["Company identity provider (external, trusted)"]
+        SSO["Company SSO<br/>agent auth"]
+    end
+
+    subgraph Backend["Our backend (trusted)"]
+        API["API route<br/>verifies SSO token"]
+        IN["Input validation<br/>+ PII guard"]
+        PB["Prompt builder"]
+        SG[("Brand style guide<br/>config")]
+        LP["LLMProvider<br/>interface"]
+        AA["Anthropic adapter<br/>(slice)"]
+        BA["Bedrock / Vertex adapter<br/>(pilot option)"]
+        OUT["Output validation<br/>+ content checks"]
+        RES["Response<br/>draft + flags"]
+        LOG[("Logging / metrics<br/>no PII")]
+    end
+
+    subgraph Vendor["External LLM vendor"]
+        ANT["Anthropic API"]
+        BV["Bedrock / Vertex<br/>in-region"]
+    end
+
+    UI -- "login" --> SSO
+    SSO -- "token" --> UI
+    UI -- "unit facts + SSO token" --> API
+    SSO -. "signing keys" .-> API
+    API --> IN --> PB
+    SG --> PB
+    PB --> LP
+    LP --> AA --> ANT
+    LP --> BA --> BV
+    ANT --> AA
+    BV --> BA
+    LP --> OUT --> RES
+    RES -- "draft + flags" --> UI
+    API -. "events, latency, flag counts" .-> LOG
+    OUT -. "flag counts" .-> LOG
+```
+
+**Data crossing each boundary**
+- Client -> identity provider: agent login. The company IdP issues the token; we do not handle credentials.
+- Client -> backend: structured unit facts and neighbourhood from the form, plus the SSO token. The backend only verifies the token (signature, expiry). Form data is treated as untrusted; Zod-validated and PII-guarded before use.
+- Backend -> vendor: only the built prompt (style guide + validated unit facts). No exact address, no personal data, no agent identity. API keys / cloud credentials stay server-side.
+- Vendor -> backend: generated text only; Zod-validated and content-checked before it reaches the client.
+- Backend -> client: draft text plus flags, rendered as plain text. Logs keep counts and timings only, never prompts with PII or agent identity.
+
+**Changes for the 40k-unit multi-country rollout**
+- Per-country style guide config (language, brand voice, local content rules) selected by the prompt builder from the listing's country.
+- Per-country region: LLMProvider routed to an in-region Bedrock/Vertex endpoint to meet data-residency rules.
+- Caching: prompt caching of the static style-guide prefix to cut cost and latency.
+- Rate limiting per agent and per country at the API route, plus backoff on vendor quota limits.
