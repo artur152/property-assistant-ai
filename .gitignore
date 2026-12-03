@@ -1,2 +1,5 @@
 echo .env*> .gitignore
 echo node_modules/>> .gitignore
+.idea/
+
+Candidate_Assignment_Senior_Fullstack.docx
