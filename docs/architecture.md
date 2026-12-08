@@ -1,4 +1,4 @@
-# Architecture
+~~# Architecture
 
 ## System diagram
 
@@ -50,25 +50,36 @@ flowchart LR
 ```
 
 **Data crossing each boundary**
+
 - Client -> identity provider: agent login. The company IdP issues the token; we do not handle credentials.
-- Client -> backend: structured unit facts and neighbourhood from the form, plus the SSO token. The backend only verifies the token (signature, expiry). Form data is treated as untrusted; Zod-validated and PII-guarded before use.
-- Backend -> vendor: only the built prompt (style guide + validated unit facts). No exact address, no personal data, no agent identity. API keys / cloud credentials stay server-side.
+- Client -> backend: structured unit facts and neighbourhood from the form, plus the SSO token. The backend only
+  verifies the token (signature, expiry). Form data is treated as untrusted; Zod-validated and PII-guarded before use.
+- Backend -> vendor: only the built prompt (style guide + validated unit facts). No exact address, no personal data, no
+  agent identity. API keys / cloud credentials stay server-side.
 - Vendor -> backend: generated text only; Zod-validated and content-checked before it reaches the client.
-- Backend -> client: draft text plus flags, rendered as plain text. Logs keep counts and timings only, never prompts with PII or agent identity.
+- Backend -> client: draft text plus flags, rendered as plain text. Logs keep counts and timings only, never prompts
+  with PII or agent identity.
 
 **Changes for the 40k-unit multi-country rollout**
-- Per-country style guide config (language, brand voice, local content rules) selected by the prompt builder from the listing's country.
+
+- Per-country style guide config (language, brand voice, local content rules) selected by the prompt builder from the
+  listing's country.
 - Per-country region: LLMProvider routed to an in-region Bedrock/Vertex endpoint to meet data-residency rules.
 - Caching: prompt caching of the static style-guide prefix to cut cost and latency.
 - Rate limiting per agent and per country at the API route, plus backoff on vendor quota limits.
 
 ## ADR-1 (Architecture Decision Record): Overall structure
 
-- **Context:** 2.5h slice; pilot for 10-20 agents, later 40k units multi-country; team of 3-4. Load: even rewriting all 40k units in a year is ~110 generations/day; the real bottleneck is LLM vendor rate limits, not our app.
-- **Options:** (a) plain monolith; (b) modular monolith: Next.js with layered `src/`; (c) separate services: React + Node/Express API, or microservices.
+- **Context:** 2.5h slice; pilot for 10-20 agents, later 40k units multi-country; team of 3-4. Load: even rewriting all
+  40k units in a year is ~110 generations/day; the real bottleneck is LLM vendor rate limits, not our app.
+- **Options:** (a) plain monolith; (b) modular monolith: Next.js with layered `src/`; (c) separate services: React +
+  Node/Express API, or microservices.
 - **Rejected (a):** no layer boundaries; LLM calls tangled with logic, hard to swap or test.
 - **Rejected (c):** two deploys, CORS, a network contract; overkill for 3-4 devs and a 10-20 agent pilot.
 - **Decision:** (b) modular monolith.
 - **Pros:** one deploy, one command to run, no CORS, fastest to build.
-- **Cons:** UI and API scale together; layer boundaries enforced by convention (CLAUDE.md, review), not by the build (lint import rule later); LLM calls can take 10-30s, so check serverless request time limits when choosing hosting, or use streaming.
-- **Exit path:** `services/` and `domain/` have no Next.js imports, so they can move to a separate Node service if a mobile app or other clients appear.
+- **Cons:** UI and API scale together; layer boundaries enforced by convention (CLAUDE.md, review), not by the build (
+  lint import rule later); LLM calls can take 10-30s, so check serverless request time limits when choosing hosting, or
+  use streaming.
+- **Exit path:** `services/` and `domain/` have no Next.js imports, so they can move to a separate Node service if a
+  mobile app or othe~~~~r clients appear.~~
