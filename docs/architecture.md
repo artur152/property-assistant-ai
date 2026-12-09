@@ -1,4 +1,4 @@
-~~# Architecture
+# Architecture
 
 ## System diagram
 
@@ -82,4 +82,17 @@ flowchart LR
   lint import rule later); LLM calls can take 10-30s, so check serverless request time limits when choosing hosting, or
   use streaming.
 - **Exit path:** `services/` and `domain/` have no Next.js imports, so they can move to a separate Node service if a
-  mobile app or othe~~~~r clients appear.~~
+  mobile app or other clients appear.
+
+## ADR-2 (Architecture Decision Record): LLM provider integration
+
+- **Context:** compliance may require in-region hosting; vendor not chosen yet; tests must not call a real API.
+- **Options:** (a) vendor SDK called directly in the service; (b) multi-provider framework (LangChain / Vercel AI SDK);
+  (c) own narrow `LLMProvider` interface in `domain/` with adapters in `integrations/`, chosen in
+  `src/server/container.ts` by env `LLM_PROVIDER`.
+- **Rejected (a)/(b):** (a) ties services to one vendor SDK and needs network mocks in tests; (b) heavy dependency and
+  abstraction for a single call, lags behind vendor features.
+- **Decision:** (c).
+- **Cons:** lowest common denominator: vendor features (prompt caching, structured output) must be added to the
+  interface on purpose; switching vendor still changes output quality, so prompts and checks must be re-evaluated.
+- **Rollout:** adapter chosen per country for data residency; fallback provider on outage or rate limits.

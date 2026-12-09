@@ -44,3 +44,5 @@ Next.js (App Router), TypeScript (strict), Zod, Vitest, Anthropic SDK.
 ## Style
 
 - Comments and commit messages: short, technical English.
+- Markdown docs: no strikethrough (~~). After editing a .md file, grep it for stray markdown markers (~~, unclosed ``` or **)
+  before reporting done.
