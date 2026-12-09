@@ -96,3 +96,14 @@ flowchart LR
 - **Cons:** lowest common denominator: vendor features (prompt caching, structured output) must be added to the
   interface on purpose; switching vendor still changes output quality, so prompts and checks must be re-evaluated.
 - **Rollout:** adapter chosen per country for data residency; fallback provider on outage or rate limits.
+
+## ADR-3 (Architecture Decision Record): Data sent to the LLM vendor
+
+- **Context:** compliance concern about external AI vendors; GDPR; possible data-residency rule.
+- **Options:** (a) send everything, rely on DPA and zero retention; (b) free-text input plus PII redaction; (c) allow-list
+  input: structured form, Zod schema in `domain/` accepts only approved fields, neighbourhood instead of exact address, no free-text field.
+- **Rejected:** (a) data still leaves our perimeter, legal not technical control; (b) redaction is never 100%, names in
+  free text slip through.
+- **Decision:** (c), with DPA + zero retention as a second layer and in-region provider if required.
+- **Cons:** no free-text notes, so descriptions may be less rich; neighbourhood loses location selling points; allow-list
+  must be maintained per country.
