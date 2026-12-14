@@ -107,3 +107,14 @@ flowchart LR
 - **Decision:** (c), with DPA + zero retention as a second layer and in-region provider if required.
 - **Cons:** no free-text notes, so descriptions may be less rich; neighbourhood loses location selling points; allow-list
   must be maintained per country.
+
+## Design patterns
+
+| Pattern | Where | Why |
+|---|:-:|---|
+| Adapter | `LLMProvider` adapters in `integrations/` | swap vendor without touching services |
+| Dependency Injection + Composition Root | `src/server/container.ts` | services get `LLMProvider` injected; tests inject `MockProvider` |
+| Validation at trust boundaries | Zod schemas in `domain/` | untrusted input and LLM output never reach logic or UI unchecked |
+| Layered architecture — one-way dependencies | `src/` layers | `services/`, `domain/` stay framework-free (see ADR-1 exit path) |
+| Not used: Repository | - | listings are static JSON in the slice, form input in the pilot; add it when a real database appears |
+| Not used: Builder/Template classes for prompts | - | a plain `buildPrompt(facts, styleGuide)` function is enough and easy to test |
