@@ -110,11 +110,26 @@ flowchart LR
 
 ## Design patterns
 
-| Pattern | Where | Why |
-|---|:-:|---|
-| Adapter | `LLMProvider` adapters in `integrations/` | swap vendor without touching services |
-| Dependency Injection + Composition Root | `src/server/container.ts` | services get `LLMProvider` injected; tests inject `MockProvider` |
-| Validation at trust boundaries | Zod schemas in `domain/` | untrusted input and LLM output never reach logic or UI unchecked |
-| Layered architecture — one-way dependencies | `src/` layers | `services/`, `domain/` stay framework-free (see ADR-1 exit path) |
-| Not used: Repository | - | listings are static JSON in the slice, form input in the pilot; add it when a real database appears |
-| Not used: Builder/Template classes for prompts | - | a plain `buildPrompt(facts, styleGuide)` function is enough and easy to test |
+| Pattern                                        |                   Where                   | Why                                                                                                 |
+|------------------------------------------------|:-----------------------------------------:|-----------------------------------------------------------------------------------------------------|
+| Adapter                                        | `LLMProvider` adapters in `integrations/` | swap vendor without touching services                                                               |
+| Dependency Injection + Composition Root        |         `src/server/container.ts`         | services get `LLMProvider` injected; tests inject `MockProvider`                                    |
+| Validation at trust boundaries                 |         Zod schemas in `domain/`          | untrusted input and LLM output never reach logic or UI unchecked                                    |
+| Layered architecture — one-way dependencies    |               `src/` layers               | `services/`, `domain/` stay framework-free (see ADR-1 exit path)                                    |
+| Not used: Repository                           |                     -                     | listings are static JSON in the slice, form input in the pilot; add it when a real database appears |
+| Not used: Builder/Template classes for prompts |                     -                     | a plain `buildPrompt(facts, styleGuide)` function is enough and easy to test                        |
+
+## Cross-cutting concerns
+
+| Concern                  | Approach                                                                                                                                                                                                                      |
+|--------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Privacy & compliance     | Allow-list input (ADR-3), no PII to vendor, logs without PII; in-region provider if residency required; DPA + zero retention.                                                                                                 |
+| AI risks                 | Injection: short structured fields, facts as data, output checks, human review. Hallucination: flag claims not in input. Voice: versioned style guide. Quality: flag rate, edit distance, 20-30 golden set per prompt change. |
+| Cost, performance, scale | Prompt caching of style-guide prefix; rate limit per agent; timeout + one retry; fallback provider (ADR-2); per-country style guide and region.                                                                               |
+| Observability            | Log request id, latency, tokens, cost, flag counts, provider; never prompts with PII. Alert on error rate and cost spikes.                                                                                                    |
+
+## Team & delivery
+
+- 4 devs: (1) UI/form + mobile; (2) API, validation, PII guard; (3) LLM adapters, prompts, golden set; (4) SSO, hosting, observability.
+- Build first: `LLMProvider` interface + `MockProvider` and the Zod schemas.
+- With stable contracts in place, all four work in parallel from day one.
