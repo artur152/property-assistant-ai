@@ -33,18 +33,18 @@ See [docs/architecture.md](docs/architecture.md). TODO
 
 ## 6. OWASP Top 10:2025 self-assessment
 
-| ID  | Category                               | Status / mitigation |
-|-----|----------------------------------------|---------------------|
-| A01 | Broken Access Control                  | TODO                |
-| A02 | Security Misconfiguration              | TODO                |
-| A03 | Software Supply Chain Failures         | TODO                |
-| A04 | Cryptographic Failures                 | TODO                |
-| A05 | Injection                              | TODO                |
-| A06 | Insecure Design                        | TODO                |
-| A07 | Authentication Failures                | TODO                |
-| A08 | Software or Data Integrity Failures    | TODO                |
-| A09 | Security Logging and Alerting Failures | TODO                |
-| A10 | Mishandling of Exceptional Conditions  | TODO                |
+| ID  | Category                               | Status / mitigation                                   |
+|-----|----------------------------------------|-------------------------------------------------------|
+| A01 | Broken Access Control                  | TODO                                                  |
+| A02 | Security Misconfiguration              | TODO                                                  |
+| A03 | Software Supply Chain Failures         | Pinned versions + lockfile; AGENTS.md from `next` off |
+| A04 | Cryptographic Failures                 | TODO                                                  |
+| A05 | Injection                              | TODO                                                  |
+| A06 | Insecure Design                        | TODO                                                  |
+| A07 | Authentication Failures                | TODO                                                  |
+| A08 | Software or Data Integrity Failures    | TODO                                                  |
+| A09 | Security Logging and Alerting Failures | TODO                                                  |
+| A10 | Mishandling of Exceptional Conditions  | TODO                                                  |
 
 ## 7. Prompting log
 

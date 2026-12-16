@@ -6,8 +6,8 @@ Take-home task, 2.5h budget. Build a thin vertical slice. No over-engineering:
 no extra abstractions, configs, or features beyond what the slice needs.
 
 ## Stack
-
 Next.js (App Router), TypeScript (strict), Zod, Vitest, Anthropic SDK.
+- Next.js docs for the installed version: `node_modules/next/dist/docs/`. Read them before using Next.js APIs.
 
 ## Architecture (src/)
 

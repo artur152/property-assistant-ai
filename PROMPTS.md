@@ -35,7 +35,9 @@ service.
 
 ```
 Update CLAUDE.md:
-  1. Add src/server/container.ts as the only composition root: the only place allowed to import integrations/. It picks the provider by env LLM_PROVIDER (anthropic | mock) and injects LLMProvider into services. API routes get services from the container.
+  1. Add src/server/container.ts as the only composition root: the only place allowed to import integrations/. 
+  It picks the provider by env LLM_PROVIDER (anthropic | mock) and injects LLMProvider into services. 
+  API routes get services from the container.
   2. Add "Verification": after every change run npx tsc --noEmit and npm test; fix failures before reporting done.
   3. Add "Dependencies": exact versions only (no ^ or ~), commit the lockfile, ask before adding any new package.
   4. Model name comes from env ANTHROPIC_MODEL, never hardcoded.
@@ -44,8 +46,8 @@ Update CLAUDE.md:
 
 **Result:** Agent added all four rules; file grew to 39 lines.
 
-**Review:** one explicit composition root keeps services provider-agnostic and makes the provider swappable via env (
-ADR-2). Also added verification, pinned dependencies and model name from env.
+**Review:** one explicit composition root keeps services provider-agnostic and makes the provider swappable via env (ADR-2). Also added
+verification, pinned dependencies and model name from env.
 
 ## 3. Part A: interview first, then correct the agent
 
@@ -77,4 +79,29 @@ question, target numbers).
   quality, not safety. Changed to "0 personal data sent, 0 published descriptions with an unresolved flag".
 - Marked the agent's invented targets (-50%, >=70%) as "proposed, confirm with Leasing".
 
+## 4. Part C scaffold: plan mode catches repo problems
 
+**Goal:** runnable Next.js skeleton with pinned deps, no feature code yet.
+
+**Prompt (plan mode):**
+
+```
+Scaffold Part C as a Next.js app in this repo. Plan only, do not change files yet.
+- Next.js App Router, TypeScript strict, src/ dir, ESLint, npm. No Tailwind unless you justify it.
+- Keep CLAUDE.md, PROMPTS.md, README.md, docs/ untouched. Merge .gitignore, do not overwrite it.
+- create-next-app refuses a non-empty folder, so scaffold in a temp folder and copy only the needed files.
+- Add zod, @anthropic-ai/sdk, vitest. Exact versions only (no ^ or ~). Commit package-lock.json.
+- Empty layer folders from CLAUDE.md with .gitkeep. .env.example with LLM_PROVIDER=mock, no real key.
+- No feature code. Verify: npx tsc --noEmit, npm test (passWithNoTests), npm run dev.
+Show the plan with the exact list of files.
+```
+
+**Result:** the plan found that .gitignore was broken (shell commands saved as text), so .env* and node_modules/ were not
+ignored. Fixed in the merge.
+
+**Review:**
+
+- Corrected the plan: package name "pure-ai" -> "property-assistant"; asked for the full file list before approving.
+- `next dev` generated AGENTS.md with instructions for AI agents. The agent treated that text as data, checked the
+  Next.js source and asked me. Decision: `agentRules: false` and `experimental.agentUpgrade: false`, delete AGENTS.md,
+  CLAUDE.md stays the only agent instructions file.
