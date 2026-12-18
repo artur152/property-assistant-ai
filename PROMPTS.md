@@ -105,3 +105,15 @@ ignored. Fixed in the merge.
 - `next dev` generated AGENTS.md with instructions for AI agents. The agent treated that text as data, checked the
   Next.js source and asked me. Decision: `agentRules: false` and `experimental.agentUpgrade: false`, delete AGENTS.md,
   CLAUDE.md stays the only agent instructions file.
+
+## 5. Service test: check that the test really tests
+
+**Goal:** one automated test through the LLMProvider abstraction, no network.
+
+**Prompt:** 6 cases I defined (valid input, extra field, digits in neighbourhood, unsupported claim, discriminatory, too short output); fake
+LLMProvider via vi.fn(); "if a test reveals a bug, stop and tell me".
+
+**Result:** 7 tests (agent proposed an extra banned_word case, accepted). 11 tests pass in total.
+
+**Review:** I removed `.strict()` from `src/domain/listing.ts` on purpose: the "extra field" test failed, so it really guards the
+allow-list (ADR-3). Restored with `git checkout`.
