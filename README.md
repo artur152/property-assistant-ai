@@ -51,7 +51,12 @@ See [docs/architecture.md](docs/architecture.md). TODO
 See [PROMPTS.md](PROMPTS.md).
 
 ## 8. With more time
+
 Top 3, prioritized:
-1. **Auth + rate limiting.** The slice has no login. Add company SSO check in the API route and a per-agent rate limit (cost and abuse control).
-2. **Stronger output checks.** Keyword flags have false positives and negatives. Add a golden set of 20-30 inputs with expected flags, run it in CI on every prompt or model change, and add a second-model check for unsupported claims.
-3. **Cost and latency.** Prompt caching for the static style-guide prefix, streaming the draft to the UI, in-region provider for data residency (ADR-2, ADR-3).
+
+1. **Auth + rate limiting.** The slice has no login. Add company SSO check in the API route and a per-agent rate limit (cost and abuse
+   control).
+2. **Stronger output checks.** Keyword flags have false positives and negatives. Add a golden set of 20-30 inputs with expected flags, run
+   it in CI on every prompt or model change, and add a second-model check for unsupported claims.
+3. **Cost and latency.** Prompt caching for the static style-guide prefix, streaming the draft to the UI, in-region provider for data
+   residency (ADR-2, ADR-3).

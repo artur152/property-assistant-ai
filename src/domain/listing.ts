@@ -18,7 +18,7 @@ export const ListingInput = z
       .trim()
       .min(1)
       .max(60)
-      .regex(/^[\p{L}\s.'-]+$/u, "letters, spaces, hyphen, apostrophe and dot only"),
+      .regex(/^[\p{L}\s.'-]+$/u, "Area name only, e.g. Old Town. No street address or house numbers."),
     features: z.array(z.enum(FEATURES)).max(10),
     monthlyRentEur: z.number().int().optional(),
   })
