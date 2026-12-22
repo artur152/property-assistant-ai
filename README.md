@@ -33,18 +33,18 @@ See [docs/architecture.md](docs/architecture.md). TODO
 
 ## 6. OWASP Top 10:2025 self-assessment
 
-| ID  | Category                               | Status / mitigation                                   |
-|-----|----------------------------------------|-------------------------------------------------------|
-| A01 | Broken Access Control                  | TODO                                                  |
-| A02 | Security Misconfiguration              | TODO                                                  |
-| A03 | Software Supply Chain Failures         | Pinned versions + lockfile; AGENTS.md from `next` off |
-| A04 | Cryptographic Failures                 | TODO                                                  |
-| A05 | Injection                              | TODO                                                  |
-| A06 | Insecure Design                        | TODO                                                  |
-| A07 | Authentication Failures                | TODO                                                  |
-| A08 | Software or Data Integrity Failures    | TODO                                                  |
-| A09 | Security Logging and Alerting Failures | TODO                                                  |
-| A10 | Mishandling of Exceptional Conditions  | TODO                                                  |
+| ID  | Category                               | Status / mitigation                                                     |
+|-----|----------------------------------------|-------------------------------------------------------------------------|
+| A01 | Broken Access Control                  | Not in slice: no login. Pilot: SSO check in API route                   |
+| A02 | Security Misconfiguration              | Key only in .env.local (gitignored); `server-only` blocks client import |
+| A03 | Software Supply Chain Failures         | Pinned versions + lockfile; AGENTS.md from `next` off                   |
+| A04 | Cryptographic Failures                 | HTTPS to LLM vendor via SDK; no data stored                             |
+| A05 | Injection                              | Zod allow-list input; facts as escaped JSON; output as plain text       |
+| A06 | Insecure Design                        | Allow-list (ADR-3); flags advisory; human reviews before publish        |
+| A07 | Authentication Failures                | Not in slice: no login. Pilot: company SSO                              |
+| A08 | Software or Data Integrity Failures    | LLM output validated with Zod before use                                |
+| A09 | Security Logging and Alerting Failures | 1 log line: id, status, latency, flags, error type; no text             |
+| A10 | Mishandling of Exceptional Conditions  | Fixed error bodies, no stack; 10 KB body limit                          |
 
 ## 7. Prompting log
 
