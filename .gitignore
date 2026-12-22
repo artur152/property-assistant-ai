@@ -1,5 +1,22 @@
-echo .env*> .gitignore
-echo node_modules/>> .gitignore
-.idea/
+# deps
+node_modules/
 
+# next
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+
+# env
+.env*
+!.env.example
+
+# logs / misc
+npm-debug.log*
+.DS_Store
+coverage/
+
+.idea/
 Candidate_Assignment_Senior_Fullstack.docx
+
+planing

@@ -33,18 +33,18 @@ See [docs/architecture.md](docs/architecture.md). TODO
 
 ## 6. OWASP Top 10:2025 self-assessment
 
-| ID  | Category                               | Status / mitigation |
-|-----|----------------------------------------|---------------------|
-| A01 | Broken Access Control                  | TODO                |
-| A02 | Security Misconfiguration              | TODO                |
-| A03 | Software Supply Chain Failures         | TODO                |
-| A04 | Cryptographic Failures                 | TODO                |
-| A05 | Injection                              | TODO                |
-| A06 | Insecure Design                        | TODO                |
-| A07 | Authentication Failures                | TODO                |
-| A08 | Software or Data Integrity Failures    | TODO                |
-| A09 | Security Logging and Alerting Failures | TODO                |
-| A10 | Mishandling of Exceptional Conditions  | TODO                |
+| ID  | Category                               | Status / mitigation                                                     |
+|-----|----------------------------------------|-------------------------------------------------------------------------|
+| A01 | Broken Access Control                  | Not in slice: no login. Pilot: SSO check in API route                   |
+| A02 | Security Misconfiguration              | Key only in .env.local (gitignored); `server-only` blocks client import |
+| A03 | Software Supply Chain Failures         | Pinned versions + lockfile; AGENTS.md from `next` off                   |
+| A04 | Cryptographic Failures                 | HTTPS to LLM vendor via SDK; no data stored                             |
+| A05 | Injection                              | Zod allow-list input; facts as escaped JSON; output as plain text       |
+| A06 | Insecure Design                        | Allow-list (ADR-3); flags advisory; human reviews before publish        |
+| A07 | Authentication Failures                | Not in slice: no login. Pilot: company SSO                              |
+| A08 | Software or Data Integrity Failures    | LLM output validated with Zod before use                                |
+| A09 | Security Logging and Alerting Failures | 1 log line: id, status, latency, flags, error type; no text             |
+| A10 | Mishandling of Exceptional Conditions  | Fixed error bodies, no stack; 10 KB body limit                          |
 
 ## 7. Prompting log
 
@@ -52,8 +52,11 @@ See [PROMPTS.md](PROMPTS.md).
 
 ## 8. With more time
 
-TODO: top 3, prioritized.
+Top 3, prioritized:
 
-1. TODO
-2. TODO
-3. TODO
+1. **Auth + rate limiting.** The slice has no login. Add company SSO check in the API route and a per-agent rate limit (cost and abuse
+   control).
+2. **Stronger output checks.** Keyword flags have false positives and negatives. Add a golden set of 20-30 inputs with expected flags, run
+   it in CI on every prompt or model change, and add a second-model check for unsupported claims.
+3. **Cost and latency.** Prompt caching for the static style-guide prefix, streaming the draft to the UI, in-region provider for data
+   residency (ADR-2, ADR-3).

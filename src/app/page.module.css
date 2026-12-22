@@ -1,0 +1,27 @@
+.main {
+  width: 100%;
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+  font-family: var(--font-geist-sans);
+}
+
+.title {
+  margin-bottom: 8px;
+  font-size: 1.5rem;
+}
+
+.lead {
+  margin-bottom: 24px;
+  opacity: 0.75;
+}
+
+@media (min-width: 768px) {
+  .main {
+    padding: 48px 32px 64px;
+  }
+
+  .title {
+    font-size: 2rem;
+  }
+}
